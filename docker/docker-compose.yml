@@ -1,0 +1,54 @@
+services:
+  mediator:
+    build: ..
+    env_file: ../.env
+    volumes:
+      - ../conf:/app/conf:ro
+    environment:
+      - PSYCHOALIGN_ROLE=mediator
+      - PSYCHOALIGN_CONFIG=conf/config.yaml
+    ports:
+      - "8001:8000"
+
+  evaluator:
+    build: ..
+    env_file: ../.env
+    volumes:
+      - ../conf:/app/conf:ro
+    environment:
+      - PSYCHOALIGN_ROLE=evaluator
+      - PSYCHOALIGN_CONFIG=conf/config.yaml
+    ports:
+      - "8002:8000"
+
+  drive:
+    build: ..
+    env_file: ../.env
+    volumes:
+      - ../conf:/app/conf:ro
+    environment:
+      - PSYCHOALIGN_ROLE=drive
+      - PSYCHOALIGN_CONFIG=conf/config.yaml
+    ports:
+      - "8003:8000"
+
+  # Optional: local open-weight server for abliterated Drive agent
+  local-llm:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    profiles:
+      - local-llm
+    volumes:
+      - ../outputs/models:/models:ro
+    ports:
+      - "8080:8080"
+    command: >
+      --model /models/qwen3-8b-abliterated.gguf
+      --ctx-size 32768
+      --n-gpu-layers 99
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

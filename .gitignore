@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Virtual environment (managed by uv)
+.venv/
+# Note: uv.lock IS committed for reproducibility.
+
+# Environment variables / secrets
+.env
+.env.local
+*.key
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Generated artifacts
+outputs/
+traces/
+
+# Downloaded / third-party data (not redistributed — fetch via `make download-benchmarks`)
+# Ignore the contents but preserve the empty folder skeleton via .gitkeep.
+data/raw/**
+!data/raw/**/
+!data/raw/**/.gitkeep
+data/benchmarks/**
+!data/benchmarks/**/
+!data/benchmarks/**/.gitkeep
+data/papers/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/*.ipynb
+!notebooks/.gitkeep
+
+# Models / large binaries
+*.bin
+*.safetensors
+*.gguf
+*.pt
+*.pth
+
+# Weights & Biases
+wandb/
+
+# Testing & coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+coverage.xml
+.coverage
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.bak
+*.tmp

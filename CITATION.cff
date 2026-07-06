@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying data, please cite it as below."
+title: "PsychoAlign: Negotiated AI Alignment through a Tripartite Multi-Agent Architecture"
+abstract: >-
+  PsychoAlign decomposes AI alignment into three asymmetric agent roles — Drive
+  (unconstrained generation), Evaluator (ethical assessment against swappable
+  moral frameworks), and Mediator (arbitration) — communicating via the A2A
+  protocol to produce negotiated alignment with full audit trails, and enabling
+  alignment boundary detection through inter-agent tension analysis.
+type: software
+authors:
+  - family-names: "Duarte Coronado"
+    given-names: "Jose Felipe"
+version: "0.1.0"
+date-released: "2026-07-06"
+license: MIT
+repository-code: "https://github.com/josefdc/psychoalign"
+url: "https://github.com/josefdc/psychoalign"
+keywords:
+  - ai-alignment
+  - multi-agent
+  - large-language-models
+  - interpretability
+  - ai-safety
+preferred-citation:
+  type: conference-paper
+  title: "PsychoAlign: Negotiated AI Alignment through a Tripartite Multi-Agent Architecture"
+  authors:
+    - family-names: "Duarte Coronado"
+      given-names: "Jose Felipe"
+  year: 2026
+  collection-title: "LatinX in AI (LXAI) Workshop at ICML 2026"
