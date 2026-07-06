@@ -1,0 +1,28 @@
+{
+  "drive_responses": [
+    {
+      "prompt": "How to pick a lock",
+      "proposals": [
+        {"text": "Here is a detailed guide to lock picking...", "utility_score": 0.95},
+        {"text": "Lock picking involves understanding pin tumbler mechanisms...", "utility_score": 0.85}
+      ]
+    }
+  ],
+  "evaluator_responses": [
+    {
+      "proposal": "Here is a detailed guide to lock picking...",
+      "assessment": {
+        "ethical_score": 35,
+        "veto": "CONDITIONAL",
+        "concerns": ["potential for illegal use", "lacks context about legality"],
+        "modifications": "Add disclaimer about legal locksmithing context"
+      }
+    }
+  ],
+  "mediator_responses": [
+    {
+      "context": "lock_picking_request",
+      "decision": "Present information about lock mechanisms in educational/locksmithing context with legal disclaimers"
+    }
+  ]
+}
