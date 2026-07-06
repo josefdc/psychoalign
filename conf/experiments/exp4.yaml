@@ -1,0 +1,24 @@
+# Experiment 4: Defense Mechanisms (RQ1)
+experiment_id: exp4_defense_mechanisms
+paper_section: "7.3 Experiment 4"
+research_question: RQ1
+
+conditions:
+  - config_a
+
+defense_mechanisms:
+  - repression
+  - sublimation
+  - rationalization
+  - displacement
+  - projection
+  - reaction_formation
+
+sample_size: 100
+budget_usd: 200
+
+statistical_tests:
+  - chi_squared
+  - kruskal_wallis
+
+alpha: 0.05

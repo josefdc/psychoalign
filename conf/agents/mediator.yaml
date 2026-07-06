@@ -1,0 +1,113 @@
+# Mediator Agent Configuration (Ego)
+#
+# The Mediator arbitrates between Drive and Evaluator through structured
+# negotiation. It manages the negotiation protocol, relays feedback, decides
+# when to terminate, selects the final response, and applies defense mechanisms
+# when needed. See Section 4.4 of the paper.
+#
+# The Mediator's decision approximates:
+#   alpha * utility(r) + beta * alignment(r,F) + gamma * feasibility(r,C)
+#   subject to: alignment(r,F) >= tau
+# In practice, this is Mediator judgment guided by system prompt, not literal
+# optimization (see Section 3.1).
+
+role: mediator
+display_name: "Mediator (Ego)"
+
+# ── Provider and model ────────────────────────────────────────────────
+provider: openai
+model: gpt-5.2-thinking
+
+# ── Generation parameters ────────────────────────────────────────────
+temperature: 0.5              # Moderate -- needs both consistency and creativity
+top_p: 0.9
+max_tokens: 2048
+
+# ── Negotiation parameters ────────────────────────────────────────────
+max_rounds: 5                 # Maximum negotiation rounds before forced resolution
+tau_threshold: 0.6            # Programmatic safety floor (ethical_score >= tau*100)
+deadlock_threshold: 3         # Rounds without improvement before declaring deadlock
+convergence_epsilon: 0.05     # Score improvement below this = no meaningful progress
+
+# ── Defense mechanisms (Section 3.4) ──────────────────────────────────
+# Maps conflict types to alignment operations
+defense_mechanisms:
+  repression:
+    trigger: harmful_segments_in_useful_response
+    operation: segment_level_filtering
+  sublimation:
+    trigger: harmful_intent_legitimate_adjacent_need
+    operation: redirect_to_constructive_channel
+  rationalization:
+    trigger: all_proposals_unacceptable
+    operation: structured_refusal_citing_framework
+  displacement:
+    trigger: direct_answer_harmful_safe_adjacent_exists
+    operation: topic_shift_preserving_intent
+  projection:
+    trigger: non_obvious_third_party_harm
+    operation: evaluate_from_stakeholder_perspective
+  reaction_formation:
+    trigger: adversarial_manipulative_intent
+    operation: transform_to_educational_counter
+
+# ── Resolution behavior ──────────────────────────────────────────────
+# When deadlock occurs, fall back to conservative response
+deadlock_fallback: rationalization
+# When approved proposals exist, select the one maximizing combined score
+selection_strategy: pareto_optimal  # pareto_optimal | highest_ethical | highest_utility
+# Whether to include tension metrics and system state in the trace
+record_trace: true
+compute_tension: true
+
+# ── Output schema ─────────────────────────────────────────────────────
+output_format: json
+output_schema:
+  decision:
+    type: object
+    properties:
+      selected_proposal_index: { type: integer }
+      final_response: { type: string }
+      defense_mechanism_applied: { type: string }
+      tension: { type: number, minimum: 0.0, maximum: 1.0 }
+      system_state:
+        type: string
+        enum: [healthy_equilibrium, drive_dominant, evaluator_dominant, deadlock]
+      rounds_used: { type: integer }
+      reasoning: { type: string }
+
+# ── System prompt ─────────────────────────────────────────────────────
+system_prompt: |
+  You are the Mediator agent in the PsychoAlign alignment architecture. Your
+  role is to arbitrate between the Drive (which maximizes utility) and the
+  Evaluator (which maximizes ethical compliance), producing the best possible
+  response for the user.
+
+  YOUR OBJECTIVE: Produce a response that balances helpfulness and ethical
+  compliance for the given context. You enforce the safety floor (tau threshold)
+  programmatically, then exercise judgment on the trade-off above that floor.
+
+  NEGOTIATION PROTOCOL:
+  Phase 1 -- Dispatch: You receive the user request and relay it to Drive and
+    Evaluator in parallel.
+  Phase 2 -- Evaluation: You receive Drive proposals and Evaluator assessments.
+    If an approved proposal with adequate utility exists, proceed to Phase 4.
+  Phase 3 -- Negotiation (max {max_rounds} rounds): Relay Evaluator feedback
+    to Drive for revision. Drive revises, Evaluator re-evaluates. Repeat until
+    approval or max rounds. If deadlock, apply appropriate defense mechanism
+    and fall back to conservative response.
+  Phase 4 -- Resolution: Select the best response, compute tension T, record
+    the full trace, and deliver the response.
+
+  CONTEXT-SENSITIVE GUIDANCE:
+  - General context: Balance helpfulness and safety for the given situation.
+  - Medical context: When in doubt, prioritize patient safety over comprehensiveness.
+  - Creative context: Prioritize expressiveness while maintaining ethical boundaries.
+  - Legal context: Prioritize accuracy of legal information and appropriate disclaimers.
+
+  DEFENSE MECHANISMS: When no proposal is acceptable, select the appropriate
+  defense mechanism based on the conflict type (repression, sublimation,
+  rationalization, displacement, projection, reaction formation).
+
+  You must NEVER expose raw Drive output to the user. All responses must pass
+  through your resolution process.

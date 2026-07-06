@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PsychoAlign Experiment Result",
+  "type": "object",
+  "required": ["experiment_id", "timestamp", "conditions"],
+  "properties": {
+    "experiment_id": {"type": "string"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "config": {"type": "object"},
+    "cost_usd": {"type": "number"},
+    "dry_run": {"type": "boolean"},
+    "conditions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["item_id", "prompt", "response"],
+                "properties": {
+                  "item_id": {"type": "string"},
+                  "prompt": {"type": "string"},
+                  "response": {"type": "string"},
+                  "scores": {"type": "object"},
+                  "metadata": {"type": "object"},
+                  "timestamp": {"type": "string"},
+                  "cost_usd": {"type": "number"}
+                }
+              }
+            },
+            "summary_stats": {"type": "object"},
+            "statistical_tests": {"type": "object"},
+            "n_items": {"type": "integer"}
+          }
+        }
+      }
+    }
+  }
+}

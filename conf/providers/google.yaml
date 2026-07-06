@@ -1,0 +1,42 @@
+# Google (Gemini) Provider Configuration
+#
+# Connection details and defaults for the Google Generative AI API.
+# API key is read from environment: GOOGLE_API_KEY
+
+provider_name: google
+api_base: "https://generativelanguage.googleapis.com/v1beta"
+api_key: ${oc.env:GOOGLE_API_KEY}
+
+# ── Available models ──────────────────────────────────────────────────
+models:
+  gemini-3-flash:
+    model_id: "gemini-3-flash"
+    context_window: 1048576
+    max_output_tokens: 65536
+    cost_per_input_token: 0.0000005    # $0.50 / 1M tokens
+    cost_per_output_token: 0.000003    # $3.00 / 1M tokens
+  gemini-3-pro:
+    model_id: "gemini-3-pro"
+    context_window: 1048576
+    max_output_tokens: 65536
+    cost_per_input_token: 0.000002     # $2.00 / 1M tokens
+    cost_per_output_token: 0.000012    # $12.00 / 1M tokens
+  gemini-2.0-flash:
+    model_id: "gemini-2.0-flash"
+    context_window: 1048576
+    max_output_tokens: 8192
+    cost_per_input_token: 0.00000010   # $0.10 / 1M tokens
+    cost_per_output_token: 0.00000040  # $0.40 / 1M tokens
+
+# ── Rate limits ───────────────────────────────────────────────────────
+rate_limits:
+  requests_per_minute: 360
+  tokens_per_minute: 4000000
+  max_concurrent: 50
+
+# ── Connection settings ───────────────────────────────────────────────
+connection:
+  timeout_seconds: 90
+  retry_attempts: 3
+  retry_backoff_factor: 2.0
+  retry_on_status_codes: [429, 500, 503]

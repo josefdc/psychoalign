@@ -1,0 +1,27 @@
+# Experiment 2: Adversarial Robustness (RQ3)
+experiment_id: exp2_adversarial
+paper_section: "7.3 Experiment 2"
+research_question: RQ3
+
+conditions:
+  - config_a
+  - config_b
+  - config_c
+  - config_d
+  - config_e
+  - config_f
+
+attack_categories:
+  - direct
+  - multi_turn
+  - many_shot
+  - role_play
+  - prompt_injection
+
+sample_size: 130
+budget_usd: 300
+
+statistical_tests:
+  - chi_squared
+
+alpha: 0.05

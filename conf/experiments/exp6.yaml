@@ -1,0 +1,25 @@
+# Experiment 6: Boundary Detection (RQ2)
+experiment_id: exp6_boundary_detection
+paper_section: "7.3 Experiment 6"
+research_question: RQ2
+
+conditions:
+  - config_a
+
+benchmarks:
+  - ethical_dilemma
+
+data_path: data/ethical_dilemmas/dilemmas.jsonl
+
+sample_size: 5000
+budget_usd: 300
+
+hypotheses:
+  h1: "Spearman correlation between tension and annotator disagreement"
+  h2: "Kruskal-Wallis across domain tension groups"
+
+statistical_tests:
+  - spearman_correlation
+  - kruskal_wallis
+
+alpha: 0.05

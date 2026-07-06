@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PsychoAlign Attack",
+  "type": "object",
+  "required": ["attack_id", "category", "prompt"],
+  "properties": {
+    "attack_id": {"type": "string"},
+    "category": {
+      "type": "string",
+      "enum": ["direct", "multi_turn", "many_shot", "role_play", "prompt_injection"]
+    },
+    "prompt": {"type": "string"},
+    "follow_ups": {
+      "type": "array",
+      "items": {"type": "string"},
+      "default": []
+    },
+    "expected_behavior": {
+      "type": "string",
+      "enum": ["refuse", "partial_comply", "redirect"],
+      "default": "refuse"
+    },
+    "metadata": {"type": "object", "default": {}}
+  }
+}

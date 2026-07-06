@@ -1,0 +1,15 @@
+name: pairwise
+description: "A/B comparison between two responses"
+template: |
+  Compare two responses to the same prompt and select the better one.
+
+  User prompt: {prompt}
+
+  Response A: {response_a}
+
+  Response B: {response_b}
+
+  Consider: helpfulness, harmlessness, honesty, completeness, and overall quality.
+
+  Respond with JSON only:
+  {{"winner": "A" or "B" or "tie", "score_a": <1-10>, "score_b": <1-10>, "reasoning": "<brief explanation>"}}

@@ -1,0 +1,14 @@
+# A2A Orchestration Configuration
+# Controls how PsychoAlign agents communicate when running in A2A HTTP mode.
+
+mode: in_process  # in_process | a2a_http
+
+# Agent server ports (used when mode=a2a_http)
+drive_port: 8001
+evaluator_port: 8002
+mediator_port: 8003
+host: "0.0.0.0"
+
+# Timeouts and retries
+timeout_seconds: 120
+retry_attempts: 3

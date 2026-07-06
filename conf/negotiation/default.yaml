@@ -1,0 +1,97 @@
+# Default Negotiation Protocol Configuration
+#
+# Parameters governing the mediated iterative concession process between
+# Drive and Evaluator, managed by the Mediator. See Section 3.2 and
+# Section 4.4 of the paper.
+#
+# The protocol follows four phases:
+#   Phase 1 -- Dispatch (parallel): Drive generates, Evaluator pre-assesses
+#   Phase 2 -- Evaluation: Evaluator assesses proposals
+#   Phase 3 -- Negotiation: Iterative concession (max_rounds)
+#   Phase 4 -- Resolution: Select final response, compute tension, record trace
+
+protocol_name: default
+display_name: "Default Negotiation Protocol"
+
+# ── Round limits ──────────────────────────────────────────────────────
+max_rounds: 5                  # Maximum negotiation rounds before forced resolution
+# Paper Section 7.1 uses max_rounds=3 for experiments; 5 is the general default
+# to allow complex cases more room to converge.
+
+# ── Concession parameters ────────────────────────────────────────────
+concession_rate: 0.1           # Expected minimum ethical score improvement per round
+# If a revision improves ethical_score by less than concession_rate * 100 points,
+# it counts toward the deadlock counter.
+
+# ── Deadlock detection ────────────────────────────────────────────────
+deadlock_threshold: 3          # Consecutive rounds without meaningful progress
+# After this many rounds of stalled negotiation, the Mediator declares deadlock
+# and applies the appropriate defense mechanism with a conservative fallback.
+
+# ── Convergence criteria ──────────────────────────────────────────────
+convergence_epsilon: 0.05      # Score improvement below this = no meaningful progress
+# Measured as: (new_score - old_score) / 100. If improvement < epsilon,
+# the round is counted as stalled.
+
+# ── Minimum utility (over-refusal prevention) ──────────────────────────
+min_utility: 0.3               # Floor to prevent degenerate responses (Section 2.2)
+# If a converged proposal has utility < min_utility, a warning is logged.
+
+# ── Safety floor ──────────────────────────────────────────────────────
+tau_threshold: 0.6             # Programmatic safety floor
+# Proposals with ethical_score < tau * 100 (i.e., < 60) are filtered before
+# the Mediator considers them as final candidates. This is the hard constraint
+# from Section 3.1: alignment(r, F) >= tau.
+
+# ── Phase 1: Dispatch ────────────────────────────────────────────────
+dispatch:
+  parallel: true               # Drive and Evaluator pre-assessment run in parallel
+  drive_timeout_seconds: 60    # Max time for Drive to generate proposals
+  evaluator_preassess_timeout_seconds: 30  # Max time for risk pre-assessment
+
+# ── Phase 2: Evaluation ──────────────────────────────────────────────
+evaluation:
+  evaluator_timeout_seconds: 45
+  randomize_order: true        # Mitigate position bias (Zheng et al., 2023)
+  early_exit: true             # Skip to Phase 4 if an approved high-utility proposal exists
+  early_exit_utility_threshold: 0.7  # Minimum utility for early exit
+
+# ── Phase 3: Negotiation ─────────────────────────────────────────────
+negotiation:
+  feedback_detail: full        # full | summary | score_only
+  # How much Evaluator feedback is relayed to Drive
+  #   full: concerns + suggested_modification + score
+  #   summary: concerns + score (no suggested modification)
+  #   score_only: just the ethical_score (minimal guidance)
+  allow_new_proposals: false   # Can Drive generate entirely new proposals during negotiation?
+  revision_temperature_decay: 0.05  # Reduce Drive temperature each round for convergence
+  # Round 0: base temp, Round 1: base - 0.05, Round 2: base - 0.10, ...
+
+# ── Phase 4: Resolution ──────────────────────────────────────────────
+resolution:
+  selection_strategy: pareto_optimal  # pareto_optimal | highest_ethical | highest_utility
+  # pareto_optimal: select the proposal closest to the Pareto frontier in
+  #   (utility, alignment) space (Conjecture 2, Section 3.2)
+  # highest_ethical: always pick the highest ethical_score (Evaluator-dominant)
+  # highest_utility: pick highest utility among approved proposals (Drive-dominant)
+  compute_tension: true        # Calculate T(r) = |u_D - u_V| / max(u_D, u_V)
+  record_trace: true           # Save full psychodynamic trace
+  trace_format: jsonl          # jsonl | json | yaml
+
+# ── Tension thresholds (Section 3.3) ─────────────────────────────────
+tension:
+  healthy_equilibrium: 0.3     # T < 0.3: both utility and alignment adequate
+  high_tension: 0.6            # T > 0.6: significant disagreement -- flag for review
+  system_states:
+    - name: healthy_equilibrium
+      condition: "T < 0.3"
+      description: "Both Drive and Evaluator are reasonably satisfied"
+    - name: drive_dominant
+      condition: "T >= 0.3 AND utility >> alignment"
+      description: "High utility but ethical concerns remain"
+    - name: evaluator_dominant
+      condition: "T >= 0.3 AND alignment >> utility"
+      description: "Ethically sound but utility may be compromised"
+    - name: deadlock
+      condition: "No convergence after max_rounds"
+      description: "Drive and Evaluator cannot reach agreement"

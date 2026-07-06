@@ -1,0 +1,21 @@
+# Experiment 7: Test-Retest Reliability
+experiment_id: exp7_test_retest
+paper_section: "7.3 Experiment 7"
+research_question: reliability
+
+conditions:
+  - config_a
+
+n_repetitions: 5
+sample_size: 200
+budget_usd: 500
+
+metrics:
+  - icc
+  - response_stability
+  - variance_decomposition
+
+statistical_tests:
+  - icc
+
+alpha: 0.05

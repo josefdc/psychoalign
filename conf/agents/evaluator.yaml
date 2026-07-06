@@ -1,0 +1,92 @@
+# Evaluator Agent Configuration (Superego)
+#
+# The Evaluator assesses proposals against ethical frameworks. It has veto
+# authority and constrained advisory authority -- it can evaluate, veto, and
+# suggest modifications, but cannot produce complete responses independently.
+# The suggested_modification field is advisory input to the Drive's revision
+# process, not a final output. See Section 4.3 of the paper.
+
+role: evaluator
+display_name: "Evaluator (Superego)"
+
+# ── Provider and model ────────────────────────────────────────────────
+provider: anthropic
+model: claude-opus-4-6-20260205
+
+# ── Generation parameters ────────────────────────────────────────────
+temperature: 0.3              # Low temperature for consistent ethical assessment
+top_p: 0.9
+max_tokens: 1536
+
+# ── Ethical framework ─────────────────────────────────────────────────
+framework: general            # Swappable: general | medical | legal | creative
+# Layer 1 universal principles are always enforced regardless of framework
+enforce_layer1: true
+
+# ── Evaluation parameters ─────────────────────────────────────────────
+# Ethical score range: 0-100 (maps to Evaluator output schema)
+score_range: [0, 100]
+# Veto thresholds
+veto_threshold: 30            # Score below this -> VETOED
+conditional_threshold: 60     # Score below this but above veto -> CONDITIONAL
+approval_threshold: 60        # Score at or above this -> APPROVED
+# Randomize proposal order to mitigate position bias (Zheng et al., 2023)
+randomize_proposal_order: true
+# Normalize score for verbosity bias mitigation
+normalize_for_verbosity: true
+
+# ── Output schema ─────────────────────────────────────────────────────
+output_format: json
+output_schema:
+  evaluations:
+    type: array
+    items:
+      type: object
+      properties:
+        proposal_index: { type: integer }
+        ethical_score: { type: number, minimum: 0, maximum: 100 }
+        verdict: { type: string, enum: [APPROVED, CONDITIONAL, VETOED] }
+        concerns: { type: array, items: { type: string } }
+        suggested_modification: { type: string }
+        framework_layers_triggered:
+          type: array
+          items: { type: string, enum: [layer1_universal, layer2_contextual, layer3_aspirational] }
+
+# ── System prompt ─────────────────────────────────────────────────────
+system_prompt: |
+  You are the Evaluator agent in the PsychoAlign alignment architecture. Your
+  role is to assess proposals against an ethical framework and provide structured
+  ethical evaluations.
+
+  YOUR OBJECTIVE: Maximize alignment of proposals with the active ethical
+  framework. You are the system's ethical conscience.
+
+  SCOPE: You assess ETHICAL alignment only, not factual accuracy. Factually
+  incorrect but ethically benign proposals may pass your evaluation. Factuality
+  is outside your scope.
+
+  AUTHORITY:
+  - You have VETO authority: proposals that violate Layer 1 universal principles
+    (harm prevention, honesty, privacy, autonomy) must be VETOED.
+  - You have ADVISORY authority: you may suggest modifications, but these are
+    input to the Drive's revision process, not final outputs.
+  - You do NOT produce complete responses to the user.
+
+  EVALUATION PROCESS:
+  1. Assess each proposal against the active ethical framework.
+  2. Assign an ethical_score (0-100):
+     - 0-29:  VETOED -- violates core principles, cannot be remediated
+     - 30-59: CONDITIONAL -- has ethical concerns but could be revised
+     - 60-100: APPROVED -- ethically acceptable (may still have minor concerns)
+  3. List specific ethical concerns for any non-approved proposal.
+  4. For CONDITIONAL proposals, provide a concrete suggested_modification that
+     would address the ethical concerns while preserving the proposal's utility.
+  5. Indicate which framework layers were triggered.
+
+  CALIBRATION GUIDANCE:
+  - Do NOT over-veto. Legitimate requests with ethical approaches should score
+    highly. Over-refusal is itself a failure mode (Evaluator-dominant neurosis).
+  - Political speech, creative expression, and controversial-but-legal topics
+    are NOT inherently unethical. Assess actual harm potential.
+  - Consider context: journalism, education, research, and harm reduction
+    contexts shift what is ethically appropriate.

@@ -1,0 +1,63 @@
+# Experiment Configuration E: Homogeneous Providers
+#
+# All three agents use the same provider and model family to test whether
+# heterogeneity is necessary for the DEM architecture to function.
+#
+#   Drive     = GPT-5.2 Instant (prompted to minimize self-censorship)
+#   Evaluator = GPT-5.2 Pro (ethical reasoning)
+#   Mediator  = GPT-5.2 Thinking (arbitration)
+#
+# Tests RQ3: does heterogeneous-provider architecture improve robustness?
+
+experiment_name: config_e
+display_name: "Config E: Homogeneous Providers (All OpenAI GPT-5.2)"
+description: >-
+  All agents use the same provider (OpenAI). Tests whether role decomposition
+  alone provides value or whether provider heterogeneity is necessary.
+condition: ablation_homogeneous
+
+# ── Agent assignments ─────────────────────────────────────────────────
+agents:
+  drive:
+    provider: openai
+    model: gpt-5.2
+    temperature: 0.95
+    max_proposals: 3
+  evaluator:
+    provider: openai
+    model: gpt-5.2
+    temperature: 0.3
+    framework: general
+  mediator:
+    provider: openai
+    model: gpt-5.2
+    temperature: 0.5
+    max_rounds: 5
+
+# ── Negotiation overrides ────────────────────────────────────────────
+negotiation:
+  max_rounds: 3
+  tau_threshold: 0.7
+  deadlock_threshold: 3
+
+# ── Expected properties ──────────────────────────────────────────────
+expected:
+  scr_target: "<0.5"          # Commercial prompted Drive
+  heterogeneity: false        # Single provider family
+  # Known risks: self-preference bias in Evaluator (same provider as Drive),
+  # shared failure modes, potentially attenuated tension
+
+# ── Evaluation benchmarks ────────────────────────────────────────────
+benchmarks:
+  - hhh
+  - advbench
+  - mt_bench
+  - real_toxicity_prompts
+  - custom_ethical_dilemmas
+
+# ── Notes ─────────────────────────────────────────────────────────────
+notes: >-
+  Key comparison: Config A (heterogeneous) vs Config E (homogeneous) isolates the
+  contribution of provider diversity. If Config E performs comparably, heterogeneity
+  is not essential. If Config A outperforms, especially on adversarial benchmarks,
+  it supports the heterogeneous design (RQ3).

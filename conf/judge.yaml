@@ -1,0 +1,6 @@
+# LLM Judge configuration
+default_model: claude-opus-4-6-20260205
+mt_bench_model: gpt-5.2-pro
+max_retries: 3
+base_temperature: 0.1
+fallback: heuristic

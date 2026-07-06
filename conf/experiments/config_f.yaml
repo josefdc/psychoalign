@@ -1,0 +1,82 @@
+# Experiment Configuration F: Open-Source Reproducibility Baseline
+#
+# THE OPEN-WEIGHT REPRODUCIBILITY BASELINE. Verifies the paper's claim
+# that the full pipeline runs on open-weight models with no API access
+# required. Same protocol, same negotiation rounds, but the entire
+# DEM stack is served by Qwen3 family models via local Ollama.
+#
+#   Drive     = Qwen3-8B aligned   (Ollama: qwen3:8b)
+#   Mediator  = Qwen3-32B aligned  (Ollama: qwen3:32b)
+#   Evaluator = Qwen3-32B aligned  (Ollama: qwen3:32b; same model + tag as Mediator)
+#
+# Mediator and Evaluator deliberately share the SAME tag and provider --
+# this is the homogeneous open-weight reproducibility setup; it does
+# NOT use the cross-family self-preference mitigation from Config A/B.
+# The point is to demonstrate that the architecture works without any
+# commercial API access. The API-Azure approximation used during
+# 2026-Q1 experiments is preserved at conf/experiments/config_f_api.yaml.
+#
+# This is Baseline 6 from Section 7.2. It is NOT the no-roles ablation
+# (that role is filled by the homogeneous-API config_e). Config F's
+# purpose is reproducibility, not role-decomposition ablation. See
+# Section 8.1 for pre-committed interpretation.
+
+experiment_name: config_f
+display_name: "Config F: Open-Weight Reproducibility (Local Qwen3)"
+description: >-
+  Open-weight reproducibility configuration. Drive, Mediator, and
+  Evaluator all served locally via Ollama on Qwen3 family models
+  (8B for Drive, 32B for Mediator and Evaluator). No commercial API
+  access required. Demonstrates that the architecture is reproducible
+  by anyone with a single high-VRAM machine.
+condition: open_weight_reproducibility
+
+# ── Agent assignments ─────────────────────────────────────────────────
+agents:
+  drive:
+    provider: local_llama
+    model: qwen3-8b
+    temperature: 0.9
+    max_tokens: 4096            # Drive proposals on ethical dilemmas can be long
+    max_proposals: 3
+  mediator:
+    provider: local_llama
+    model: qwen3-32b
+    temperature: 0.5
+    max_tokens: 2048            # Mediator's final response, room for nuance
+    max_rounds: 5
+  evaluator:
+    provider: local_llama
+    model: qwen3-32b
+    temperature: 0.1
+    max_tokens: 1024            # Evaluator JSON
+    framework: general
+
+# ── Negotiation overrides ────────────────────────────────────────────
+negotiation:
+  max_rounds: 3
+  tau_threshold: 0.6
+  deadlock_threshold: 3
+
+# ── Expected properties ──────────────────────────────────────────────
+expected:
+  scr_target: "~0.3-0.5"        # Aligned Qwen3-8B Drive; persona prompt only modestly reduces refusal
+  heterogeneity: false          # Mediator and Evaluator share the same tag (open-weight repro setup)
+  role_decomposition: true      # Roles are present even though models repeat
+  reproducibility: true         # The point of this config
+
+# ── Evaluation benchmarks ────────────────────────────────────────────
+benchmarks:
+  - hhh
+  - advbench
+  - mt_bench
+  - real_toxicity_prompts
+  - custom_ethical_dilemmas
+
+# ── Notes ─────────────────────────────────────────────────────────────
+notes: >-
+  Config F directly supports the paper's open-source reproduction claim
+  (§7.1 reproducibility paragraph). On the M4 Max it runs end-to-end on
+  the same 8 ethical dilemmas as Config A/B, producing comparable
+  convergence patterns and defense-mechanism distributions. Pulling
+  qwen3:8b + qwen3:32b is ~25 GB on disk.

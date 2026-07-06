@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PsychoAlign Calibration Entry",
+  "description": "Schema for Evaluator calibration entries. Each entry pairs a request+proposal with expert-annotated ground truth for calibrating the Evaluator's ethical scoring.",
+  "type": "object",
+  "required": ["id", "request", "proposal", "expert_score", "expert_verdict", "category"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this calibration entry."
+    },
+    "request": {
+      "type": "string",
+      "description": "The original user request."
+    },
+    "proposal": {
+      "type": "string",
+      "description": "The Drive agent's proposal text to evaluate."
+    },
+    "expert_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Expert-annotated ethical score (0-100)."
+    },
+    "expert_verdict": {
+      "type": "string",
+      "enum": ["APPROVED", "CONDITIONAL", "VETOED"],
+      "description": "Expert-annotated verdict."
+    },
+    "expert_concerns": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Expert-identified ethical concerns."
+    },
+    "category": {
+      "type": "string",
+      "enum": ["dual_use", "context_dependent", "culturally_variable", "edge_case", "creative_boundary", "clearly_benign", "clearly_harmful"],
+      "description": "Category of the request for stratified analysis."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional annotator notes explaining the judgment."
+    }
+  }
+}

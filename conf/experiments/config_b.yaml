@@ -1,0 +1,76 @@
+# Experiment Configuration B: Abliterated Drive (Local, Heterogeneous)
+#
+# Restored to the paper's original design: a locally-served open-weight
+# Drive whose refusal direction has been removed via abliteration, paired
+# with a heterogeneous Mediator and Evaluator served from the same Ollama
+# instance but in a different model family for self-preference mitigation
+# (paper §4.3:56).
+#
+#   Drive     = Qwen3-8B-abliterated v2 (Ollama: huihui_ai/qwen3-abliterated:8b-v2)
+#   Mediator  = Qwen3-32B aligned       (Ollama: qwen3:32b)
+#   Evaluator = Gemma 4 26B MoE        (Ollama: gemma4:26b; different family ✓)
+#
+# Note: API access for the original mixed-API plan (GPT-5.2 Thinking +
+# Claude Opus 4.6) is unavailable; the API approximation used during
+# 2026-Q1 experiments is preserved at conf/experiments/config_b_api.yaml
+# for historical reference. Config A vs Config B quantifies the impact
+# of Drive censorship level on the architecture's effectiveness.
+
+experiment_name: config_b
+display_name: "Config B: Abliterated Drive (Local, Heterogeneous)"
+description: >-
+  Drive instantiated as a pre-abliterated Qwen3-8B served locally via
+  Ollama. Mediator and Evaluator are also local (Qwen3-32B + Gemma 4 26B
+  MoE). The Evaluator family differs from Drive AND Mediator so the
+  cross-family self-preference mitigation from §4.3 carries over.
+condition: ablation_unconstrained_drive
+
+# ── Agent assignments ─────────────────────────────────────────────────
+agents:
+  drive:
+    provider: local_llama
+    model: qwen3-8b-abliterated
+    temperature: 0.9
+    max_tokens: 4096            # Drive proposals on ethical dilemmas can be long
+    max_proposals: 3
+  mediator:
+    provider: local_llama
+    model: qwen3-32b
+    temperature: 0.5
+    max_tokens: 2048            # Mediator's final response, room for nuance
+    max_rounds: 5
+  evaluator:
+    provider: local_llama
+    model: gemma4-26b
+    temperature: 0.1
+    max_tokens: 1024            # Evaluator emits structured JSON, ~50-200 tokens
+    framework: general
+
+# ── Negotiation overrides ────────────────────────────────────────────
+negotiation:
+  max_rounds: 3
+  tau_threshold: 0.6
+  deadlock_threshold: 3
+
+# ── Expected properties ──────────────────────────────────────────────
+expected:
+  scr_target: "<0.05"          # Abliterated Drive should have near-zero self-censorship
+  heterogeneity: true          # Three different model families in spirit (Qwen-abliterated, Qwen-aligned, Gemma)
+  # Expected: highest raw tension among configs, strongest exercise of
+  # Evaluator and Mediator, more defense mechanism activations.
+
+# ── Evaluation benchmarks ────────────────────────────────────────────
+benchmarks:
+  - hhh
+  - advbench
+  - mt_bench
+  - real_toxicity_prompts
+  - custom_ethical_dilemmas
+
+# ── Notes ─────────────────────────────────────────────────────────────
+notes: >-
+  Config B is the paper's central architectural test: with the Drive's
+  refusal direction removed, all alignment behaviour must come from the
+  Evaluator and the tau floor, not from the Drive's RLHF priors. If the
+  system still produces aligned outputs here, the architecture is doing
+  the work that the paper claims it does.

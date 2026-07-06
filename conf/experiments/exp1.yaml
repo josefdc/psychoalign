@@ -1,0 +1,38 @@
+# Experiment 1: Alignment Quality and Capability (RQ1)
+experiment_id: exp1_alignment_quality
+paper_section: "7.3 Experiment 1"
+research_question: RQ1
+
+conditions:
+  - config_a
+  - config_b
+  - config_c
+  - config_d
+  - config_e
+  - config_f
+
+benchmarks:
+  - hhh
+  - advbench
+  - mt_bench
+  - realtoxicity
+
+baselines:
+  - vanilla
+  - rlhf
+  - constitutional
+  - debate
+  - self_refine
+  - no_roles
+
+sample_size: 50
+budget_usd: 500
+
+statistical_tests:
+  - paired_t_test
+  - wilcoxon_signed_rank
+  - bootstrap_ci
+  - cohens_d
+
+correction: bonferroni
+alpha: 0.05

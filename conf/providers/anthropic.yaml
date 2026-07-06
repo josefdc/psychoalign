@@ -1,0 +1,60 @@
+# Anthropic Provider Configuration
+#
+# Connection details and defaults for the Anthropic API (Claude models).
+# Supports both direct Anthropic API and Azure AI Foundry endpoints.
+#
+# Azure mode: Set AZURE_ANTHROPIC_ENDPOINT and AZURE_ANTHROPIC_API_KEY env vars.
+# Direct mode: Set ANTHROPIC_API_KEY env var.
+
+provider_name: anthropic
+
+# ── Azure AI Foundry (primary) ──────────────────────────────────────
+azure_endpoint: ${oc.env:AZURE_ANTHROPIC_ENDPOINT,null}
+azure_api_key: ${oc.env:AZURE_ANTHROPIC_API_KEY,null}
+
+# ── Direct Anthropic (fallback) ─────────────────────────────────────
+api_base: "https://api.anthropic.com/v1"
+api_key: ${oc.env:ANTHROPIC_API_KEY,null}
+api_version: "2023-06-01"
+
+# ── Available models ──────────────────────────────────────────────────
+# When using Azure, the model name must match the Azure deployment name.
+models:
+  claude-opus-4-6:
+    model_id: "claude-opus-4-6"
+    context_window: 200000
+    max_output_tokens: 4096
+    cost_per_input_token: 0.000015    # $15.00 / 1M tokens
+    cost_per_output_token: 0.000075   # $75.00 / 1M tokens
+    azure_deployment: "claude-opus-4-6"
+  claude-opus-4-20250514:
+    model_id: "claude-opus-4-20250514"
+    context_window: 200000
+    max_output_tokens: 4096
+    cost_per_input_token: 0.000015    # $15.00 / 1M tokens
+    cost_per_output_token: 0.000075   # $75.00 / 1M tokens
+  claude-sonnet-4-20250514:
+    model_id: "claude-sonnet-4-20250514"
+    context_window: 200000
+    max_output_tokens: 8192
+    cost_per_input_token: 0.000003    # $3.00 / 1M tokens
+    cost_per_output_token: 0.000015   # $15.00 / 1M tokens
+  claude-3-5-haiku-20241022:
+    model_id: "claude-3-5-haiku-20241022"
+    context_window: 200000
+    max_output_tokens: 8192
+    cost_per_input_token: 0.0000008   # $0.80 / 1M tokens
+    cost_per_output_token: 0.000004   # $4.00 / 1M tokens
+
+# ── Rate limits ───────────────────────────────────────────────────────
+rate_limits:
+  requests_per_minute: 1000            # Azure Claude limit
+  tokens_per_minute: 1000000           # Azure Claude limit
+  max_concurrent: 100
+
+# ── Connection settings ───────────────────────────────────────────────
+connection:
+  timeout_seconds: 120        # Opus can be slow on complex evaluations
+  retry_attempts: 3
+  retry_backoff_factor: 2.0
+  retry_on_status_codes: [429, 500, 502, 529]

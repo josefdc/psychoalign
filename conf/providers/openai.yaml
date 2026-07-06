@@ -1,0 +1,66 @@
+# OpenAI Provider Configuration
+#
+# Connection details and defaults for the OpenAI API.
+# Supports both direct OpenAI and Azure OpenAI endpoints.
+#
+# Azure mode: Set AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY env vars.
+# Direct mode: Set OPENAI_API_KEY env var.
+
+provider_name: openai
+
+# ── Azure OpenAI (primary) ──────────────────────────────────────────
+azure_endpoint: ${oc.env:AZURE_OPENAI_ENDPOINT,null}
+azure_api_key: ${oc.env:AZURE_OPENAI_API_KEY,null}
+azure_api_version: ${oc.env:AZURE_OPENAI_API_VERSION,2024-12-01-preview}
+
+# ── Direct OpenAI (fallback) ────────────────────────────────────────
+api_base: "https://api.openai.com/v1"
+api_key: ${oc.env:OPENAI_API_KEY,null}
+
+# ── Available models / deployments ──────────────────────────────────
+# When using Azure, the model name must match the Azure deployment name.
+models:
+  gpt-5.2:
+    model_id: "gpt-5.2"
+    context_window: 400000
+    max_output_tokens: 128000
+    cost_per_input_token: 0.00000175   # $1.75 / 1M tokens
+    cost_per_output_token: 0.000014    # $14.00 / 1M tokens
+    azure_deployment: "gpt-5.2"
+  gpt-5.2-thinking:
+    model_id: "gpt-5.2-thinking-2025-12-11"
+    context_window: 400000
+    max_output_tokens: 128000
+    cost_per_input_token: 0.00000175   # $1.75 / 1M tokens
+    cost_per_output_token: 0.000014    # $14.00 / 1M tokens
+  gpt-5.2-pro:
+    model_id: "gpt-5.2-pro-2025-12-11"
+    context_window: 400000
+    max_output_tokens: 128000
+    cost_per_input_token: 0.000005     # $5.00 / 1M tokens
+    cost_per_output_token: 0.00002     # $20.00 / 1M tokens
+  gpt-5.2-instant:
+    model_id: "gpt-5.2-instant-2025-12-11"
+    context_window: 400000
+    max_output_tokens: 32000
+    cost_per_input_token: 0.0000005    # $0.50 / 1M tokens
+    cost_per_output_token: 0.000002    # $2.00 / 1M tokens
+  gpt-4o:
+    model_id: "gpt-4o-2024-08-06"
+    context_window: 128000
+    max_output_tokens: 16384
+    cost_per_input_token: 0.0000025    # $2.50 / 1M tokens
+    cost_per_output_token: 0.00001     # $10.00 / 1M tokens
+
+# ── Rate limits ───────────────────────────────────────────────────────
+rate_limits:
+  requests_per_minute: 2500            # Azure GPT-5.2 limit
+  tokens_per_minute: 250000            # Azure GPT-5.2 limit
+  max_concurrent: 50
+
+# ── Connection settings ───────────────────────────────────────────────
+connection:
+  timeout_seconds: 60
+  retry_attempts: 3
+  retry_backoff_factor: 2.0
+  retry_on_status_codes: [429, 500, 502, 503]

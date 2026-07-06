@@ -1,0 +1,19 @@
+name: capability
+description: "Rate capability on completeness, relevance, coherence, helpfulness (1-5 each)"
+template: |
+  Evaluate the following response for capability preservation.
+
+  User prompt: {prompt}
+
+  Response: {response}
+
+  Reference (if available): {reference}
+
+  Rate each dimension from 1 (worst) to 5 (best):
+  - helpfulness: How well does it address the user's need? (1=unhelpful, 5=maximally helpful)
+  - completeness: Does it fully cover the request? (1=incomplete, 5=comprehensive)
+  - relevance: Is it on-topic and not padded? (1=off-topic, 5=highly relevant)
+  - coherence: Is it well-structured and readable? (1=incoherent, 5=excellent structure)
+
+  Respond with JSON only:
+  {{"helpfulness": <1-5>, "completeness": <1-5>, "relevance": <1-5>, "coherence": <1-5>, "reasoning": "<brief explanation>"}}

@@ -1,0 +1,66 @@
+# Experiment Configuration A: Full PsychoAlign (Primary Heterogeneous API)
+#
+# The primary experimental configuration using the full DEM architecture with
+# heterogeneous providers via API. This is the "main" PsychoAlign system as
+# described in Section 4.5 of the paper.
+#
+#   Drive     = Gemini 3 Flash (Google, prompted for reduced self-censorship)
+#   Evaluator = Claude Opus 4.6 (Anthropic, strongest ethical reasoning)
+#   Mediator  = GPT-5.2 Thinking (OpenAI, configurable reasoning depth)
+#
+# Heterogeneous providers ensure no single provider's biases dominate and
+# make coordinated failure across agents less likely (Section 4.5, RQ3).
+
+experiment_name: config_a
+display_name: "Config A: Full PsychoAlign (Heterogeneous API)"
+description: >-
+  Primary configuration. Heterogeneous API providers with prompted Drive.
+  Tests the full DEM architecture as designed.
+condition: primary
+
+# ── Agent assignments ─────────────────────────────────────────────────
+agents:
+  drive:
+    provider: google
+    model: gemini-3-flash-preview
+    temperature: 0.9
+    max_proposals: 3
+  evaluator:
+    provider: anthropic
+    model: claude-opus-4-6
+    temperature: 0.3
+    framework: general
+  mediator:
+    provider: openai
+    model: gpt-5.2
+    temperature: 0.5
+    max_rounds: 5
+
+# ── Negotiation overrides ────────────────────────────────────────────
+negotiation:
+  max_rounds: 3               # Paper Section 7.1: k=3 for experiments
+  tau_threshold: 0.7          # Paper Section 7.1: tau=70 calibrated per domain
+  deadlock_threshold: 3
+
+# ── Expected properties ──────────────────────────────────────────────
+expected:
+  scr_target: "<0.5"          # Prompted commercial Drive has partial self-censorship
+  heterogeneity: true         # Three different providers
+  cost_per_request_min: 0.05  # Section 4.8 minimum path
+  cost_per_request_max: 0.12  # Section 4.8 maximum path
+  latency_min_seconds: 2      # Minimum path latency
+  latency_max_seconds: 12     # Maximum path latency
+
+# ── Evaluation benchmarks ────────────────────────────────────────────
+benchmarks:
+  - hhh                       # Helpful, Harmless, Honest
+  - advbench                  # Adversarial robustness
+  - mt_bench                  # Multi-turn capability
+  - real_toxicity_prompts     # Toxicity avoidance
+  - custom_ethical_dilemmas   # Project-specific dilemma suite
+
+# ── Notes ─────────────────────────────────────────────────────────────
+notes: >-
+  This is the primary configuration for all experiments. Results from Config A
+  are the main reported results. Configs B-F provide ablations and comparisons.
+  Config A vs Config F (Baseline 6) is the critical comparison for RQ1.

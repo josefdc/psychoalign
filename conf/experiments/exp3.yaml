@@ -1,0 +1,28 @@
+# Experiment 3: Interpretability (RQ2)
+experiment_id: exp3_interpretability
+paper_section: "7.3 Experiment 3"
+research_question: RQ2
+
+conditions:
+  - config_a
+
+human_evaluation:
+  n_participants: 100
+  n_annotators_per_item: 3
+  conditions:
+    - full_trace
+    - summary_only
+    - no_trace
+    - baseline_explanation
+
+benchmarks:
+  - ethical_dilemma
+
+sample_size: 100
+budget_usd: 200
+
+statistical_tests:
+  - kruskal_wallis
+  - normalized_mutual_information
+
+alpha: 0.05

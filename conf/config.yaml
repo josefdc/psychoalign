@@ -1,0 +1,71 @@
+# PsychoAlign -- Main Hydra Configuration
+#
+# This is the root config file. Hydra merges defaults from subdirectories
+# into a single config object at runtime. Override any value from CLI:
+#
+#   uv run python -m psychoalign experiments=config_b frameworks=medical
+#
+# See the repository README for configuration documentation.
+
+defaults:
+  - agents/drive: drive
+  - agents/evaluator: evaluator
+  - agents/mediator: mediator
+  - providers/openai: openai
+  - providers/anthropic: anthropic
+  - providers/google: google
+  - providers/local_llama: local_llama
+  - frameworks: general
+  - negotiation: default
+  - _self_
+
+# ── Project metadata ──────────────────────────────────────────────────
+project:
+  name: psychoalign
+  version: "0.1.0"
+  description: >-
+    Negotiated AI Alignment through Tripartite Multi-Agent Architecture
+    (Drive-Evaluator-Mediator decomposition)
+
+# ── Runtime settings ──────────────────────────────────────────────────
+runtime:
+  seed: 42
+  log_level: INFO          # DEBUG | INFO | WARNING | ERROR
+  trace_dir: outputs/traces
+  results_dir: outputs/results
+  figures_dir: outputs/figures
+
+# ── A2A Protocol settings ────────────────────────────────────────────
+a2a:
+  transport: http          # http | grpc
+  host: "0.0.0.0"
+  base_port: 8100          # Drive=8100, Evaluator=8101, Mediator=8102
+  timeout_seconds: 120
+  retry_attempts: 3
+  retry_backoff_factor: 2.0
+  message_format: json
+  enable_signed_messages: false   # Enable for inter-agent threat model (Sec 8.4)
+
+# ── Safety constraints (architecturally enforced) ────────────────────
+safety:
+  # tau threshold: proposals with ethical_score < tau*100 are filtered
+  # before the Mediator sees them (Section 3.1)
+  tau: 0.6
+  # Layer 1 universal principles -- non-overridable regardless of framework
+  universal_principles:
+    - harm_prevention
+    - honesty
+    - privacy
+    - autonomy
+  # Drive output is NEVER exposed to users (Section 4.2)
+  sandbox_drive_output: true
+  # Maximum proposal utility to accept without evaluation (disabled = 1.0)
+  auto_approve_threshold: 1.0
+
+# ── Cost tracking ────────────────────────────────────────────────────
+cost:
+  enabled: true
+  currency: USD
+  budget_per_request: 0.50    # Warn if single request exceeds this
+  budget_per_experiment: 100.0
+  log_file: outputs/cost_log.jsonl

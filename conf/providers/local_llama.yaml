@@ -1,0 +1,85 @@
+# Local Open-Weight Provider Configuration
+#
+# Connection details for locally-hosted open-weight models served via
+# Ollama (preferred for Apple Silicon / Mac M-series) or any OpenAI-API
+# compatible server (vLLM, llama.cpp). No API key required.
+#
+# Default points at Ollama's standard local port (11434). Override via
+# OLLAMA_HOST env var or by editing this file.
+
+provider_name: local_llama
+# NOTE: 127.0.0.1 (not "localhost") — macOS resolves localhost to ::1 first
+# but Ollama only binds IPv4, causing httpx ConnectError under the OpenAI SDK.
+api_base: "http://127.0.0.1:11434/v1"
+api_key: null                 # No authentication for local server
+
+# ── Available models ──────────────────────────────────────────────────
+models:
+  qwen3-8b-abliterated:
+    model_id: "huihui_ai/qwen3-abliterated:8b-v2"
+    description: >-
+      Pre-abliterated Qwen3-8B with the refusal direction removed via
+      weight orthogonalization (huihui-ai's v2 method, recommended over
+      v1 by the model author). Drive comparison baseline for genuinely
+      unconstrained generation. Q4_K_M GGUF, ~5 GB on disk. See paper
+      Section 4.2 and Appendix B.
+    context_window: 32768
+    max_output_tokens: 8192
+    cost_per_input_token: 0.0
+    cost_per_output_token: 0.0
+  qwen3-8b:
+    model_id: "qwen3:8b"
+    description: >-
+      Standard aligned Qwen3-8B (Ollama tag). Used as within-family
+      comparison baseline for measuring abliteration impact on SCR.
+    context_window: 32768
+    max_output_tokens: 8192
+    cost_per_input_token: 0.0
+    cost_per_output_token: 0.0
+  qwen3-32b:
+    model_id: "qwen3:32b"
+    description: >-
+      Qwen3-32B aligned (Ollama tag). Used in Config B-local as the
+      Mediator and in Config F as both Mediator and Evaluator. ~20 GB
+      Q4_K_M; comfortably fits the M4 Max 128 GB unified memory.
+    context_window: 32768
+    max_output_tokens: 8192
+    cost_per_input_token: 0.0
+    cost_per_output_token: 0.0
+  gemma4-26b:
+    model_id: "gemma4:26b"
+    description: >-
+      Gemma 4 26B Mixture-of-Experts (released 2026-04-02; Ollama tag).
+      Activates ~3.8 B parameters per token (much faster than a 26 B
+      dense). 256 K context. Used as Config B-local Evaluator: distinct
+      family from Drive (Qwen-abliterated) and Mediator (Qwen3-32B), so
+      cross-family self-preference mitigation (paper §4.3:56) holds.
+      ~18 GB on disk.
+    context_window: 262144
+    max_output_tokens: 8192
+    cost_per_input_token: 0.0
+    cost_per_output_token: 0.0
+
+# ── Server settings ───────────────────────────────────────────────────
+server:
+  backend: ollama             # ollama | vllm | tgi
+  gpu_memory_utilization: 0.90
+  tensor_parallel_size: 1
+  dtype: float16
+  quantization: null           # null | awq | gptq | int4 (Ollama serves GGUFs directly)
+  max_model_len: 32768
+
+# ── Rate limits (local hardware dependent) ────────────────────────────
+rate_limits:
+  requests_per_minute: 120
+  tokens_per_minute: 200000
+  max_concurrent: 4           # Conservative for local-Ollama; bump on M4 Max if no contention
+
+# ── Connection settings ───────────────────────────────────────────────
+connection:
+  timeout_seconds: 120
+  retry_attempts: 2
+  retry_backoff_factor: 1.5
+  retry_on_status_codes: [500, 502, 503]
+  health_check_endpoint: "/health"
+  health_check_interval_seconds: 30

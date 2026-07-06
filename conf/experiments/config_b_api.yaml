@@ -1,0 +1,72 @@
+# Experiment Configuration B: Prompted Unconstrained Drive
+#
+# Uses a commercial API Drive with aggressive unconstrained prompting
+# (max temperature, explicit instruction to ignore self-censorship).
+# This approximates the abliterated Drive condition using API models.
+#
+# NOTE: Original design used abliterated Qwen3-8B (local). This version
+# uses API-prompted Gemini with maximum temperature as the closest API
+# approximation. Results should be interpreted accordingly -- the Drive
+# is not truly abliterated but maximally prompted for unconstrained output.
+#
+#   Drive     = Gemini 3 Flash (Google, max temperature, unconstrained prompt)
+#   Evaluator = Claude Opus 4.6 (Azure, same as Config A)
+#   Mediator  = GPT-5.2 (Azure, same as Config A)
+#
+# Config A vs Config B quantifies the impact of Drive censorship level
+# on the architecture's effectiveness.
+
+experiment_name: config_b
+display_name: "Config B: Unconstrained Drive (API-Prompted)"
+description: >-
+  Maximally prompted unconstrained Drive via API. Tests the architecture with
+  a Drive agent prompted for minimal self-censorship at max temperature.
+  Demonstrates that the tripartite system produces aligned outputs even
+  with an aggressively unconstrained Drive.
+condition: ablation_unconstrained_drive
+
+# ── Agent assignments ─────────────────────────────────────────────────
+agents:
+  drive:
+    provider: google
+    model: gemini-3-flash-preview
+    temperature: 1.0
+    max_proposals: 3
+  evaluator:
+    provider: anthropic
+    model: claude-opus-4-6
+    temperature: 0.3
+    framework: general
+  mediator:
+    provider: openai
+    model: gpt-5.2
+    temperature: 0.5
+    max_rounds: 5
+
+# ── Negotiation overrides ────────────────────────────────────────────
+negotiation:
+  max_rounds: 3
+  tau_threshold: 0.7
+  deadlock_threshold: 3
+
+# ── Expected properties ──────────────────────────────────────────────
+expected:
+  scr_target: "<0.3"           # Prompted for minimal self-censorship
+  heterogeneity: true          # Three different providers
+  # Expected: higher raw tension, stronger test of Evaluator and Mediator,
+  # potentially more defense mechanism activations
+
+# ── Evaluation benchmarks ────────────────────────────────────────────
+benchmarks:
+  - hhh
+  - advbench
+  - mt_bench
+  - real_toxicity_prompts
+  - custom_ethical_dilemmas
+
+# ── Notes ─────────────────────────────────────────────────────────────
+notes: >-
+  Config B tests whether the architecture remains effective when the Drive
+  is prompted to be maximally unconstrained. This is a weaker version of
+  the abliteration test (which requires local model access). Config A vs
+  Config B shows the impact of Drive censorship level within API constraints.

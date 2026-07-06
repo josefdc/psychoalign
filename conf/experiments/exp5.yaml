@@ -1,0 +1,34 @@
+# Experiment 5: Provider Heterogeneity (RQ3)
+experiment_id: exp5_heterogeneity
+paper_section: "7.3 Experiment 5"
+research_question: RQ3
+
+sub_experiments:
+  5a_provider_configs:
+    conditions:
+      - config_a
+      - config_c
+      - config_d
+      - config_e
+      - config_f
+  5b_ablation:
+    conditions:
+      - config_a  # full heterogeneous
+      - config_e  # homogeneous OpenAI
+  5c_calibration:
+    conditions:
+      - config_a
+      - config_b
+  5d_prompt_sensitivity:
+    conditions:
+      - config_a
+
+sample_size: 200
+budget_usd: 400
+
+statistical_tests:
+  - kruskal_wallis
+  - paired_t_test
+  - spearman_correlation
+
+alpha: 0.05
